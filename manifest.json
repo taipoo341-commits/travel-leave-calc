@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "興達路程假精算系統",
+  "short_name": "路程精算",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0f12",
+  "theme_color": "#00F0FF",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

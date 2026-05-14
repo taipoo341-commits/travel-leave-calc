@@ -4,10 +4,77 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>興達路程假精算系統</title>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0A0E14">
+
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
   <link rel="apple-touch-icon" href="./icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#00F0FF">
+  <script>
+    (function () {
+      var appName = "興達路程假精算系統";
+      var shortName = "路程精算";
+      var iconSrc = "./icon.png";
+      var fallbackManifest = "./manifest.json";
+
+      function getManifestLink() {
+        var link = document.getElementById("pwaManifestLink");
+        if (!link) {
+          link = document.createElement("link");
+          link.id = "pwaManifestLink";
+          link.rel = "manifest";
+          document.head.appendChild(link);
+        }
+        return link;
+      }
+
+      function setFallbackManifest() {
+        getManifestLink().href = fallbackManifest;
+      }
+
+      function setAutoManifest(width, height) {
+        var sizeText = String(width) + "x" + String(height);
+        var manifest = {
+          id: "./",
+          name: appName,
+          short_name: shortName,
+          start_url: "./index.html",
+          scope: "./",
+          display: "standalone",
+          background_color: "#0d0f12",
+          theme_color: "#00F0FF",
+          icons: [
+            {
+              src: iconSrc,
+              sizes: sizeText,
+              type: "image/png",
+              purpose: "any maskable"
+            }
+          ]
+        };
+
+        try {
+          var blob = new Blob([JSON.stringify(manifest, null, 2)], {
+            type: "application/manifest+json"
+          });
+          getManifestLink().href = URL.createObjectURL(blob);
+        } catch (error) {
+          setFallbackManifest();
+        }
+      }
+
+      var img = new Image();
+      img.onload = function () {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          setAutoManifest(img.naturalWidth, img.naturalHeight);
+        } else {
+          setFallbackManifest();
+        }
+      };
+      img.onerror = setFallbackManifest;
+      img.src = iconSrc + "?pwa_icon_probe=" + Date.now();
+    })();
+  </script>
+<meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="路程精算">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,7 +184,7 @@
       const cells=[...Array(firstDay).fill(null), ...Array(daysInMonth).keys()].map((v,i)=> v===null ? null : v+1);
       const selectedIso=value;
       const chooseDay = d => { const iso=`${y}-${pad2(m+1)}-${pad2(d)}`; onChange(iso); setRaw(formatDateDisplay(iso)); setInvalid(false); setCalendarOpen(false); };
-      return <div className="date-wrap"><input type="text" inputMode="numeric" placeholder="yyyymmdd " maxLength="10" className={`input-cyber ${className} ${invalid?'date-invalid':''}`} value={raw} onChange={handleDateTyping} onFocus={selectAllText} onClick={selectAllText} onBlur={e=>commit(e.target.value)} aria-label={label} aria-invalid={invalid}/><button type="button" className="date-picker-btn" onClick={openCalendar}>▣</button>{invalid&&<span className="date-error">(無效日期)</span>}{calendarOpen&&ReactDOM.createPortal(<div className="fixed inset-0 z-[9997] flex items-center justify-center p-4 bg-black/72 backdrop-blur-md overscroll-contain touch-none" role="dialog" aria-modal="true"><div className="calendar-modal-card"><div className="calendar-top"><div className="text-[10px] font-black uppercase tracking-[0.34em] text-cyan-200/70">SHIFT CALENDAR</div><div className="mt-2 flex items-end justify-between gap-3"><div><div className="text-sm font-black text-gray-400">{y}年</div><div className="text-3xl font-black text-white">{m+1}月</div></div><div className="flex gap-2"><button type="button" className="time-mode-btn" onClick={()=>setViewDate(addMonths(viewDate,-1))}>‹</button><button type="button" className="time-mode-btn" onClick={()=>setViewDate(addMonths(viewDate,1))}>›</button></div></div></div><div className="calendar-grid">{['日','一','二','三','四','五','六'].map(w=><div key={w} className="calendar-weekday">{w}</div>)}{cells.map((d,i)=>{ if(!d) return <div key={`blank-${i}`}></div>; const iso=`${y}-${pad2(m+1)}-${pad2(d)}`; const meta=getCalendarShiftMeta(getShiftInfo ? getShiftInfo(iso) : null); return <button type="button" key={iso} className={`calendar-day ${selectedIso===iso?'calendar-day-selected':''}`} onClick={()=>chooseDay(d)}><span>{d}</span><span className={`shift-tag ${meta.cls}`}>{meta.label}</span></button>; })}</div><div className="grid grid-cols-2 gap-3 px-4 pb-4"><button type="button" className="rounded-2xl border border-cyan-400/70 bg-cyan-300 px-4 py-3 text-base font-black text-black" onClick={()=>{ onChange(""); setRaw(""); setCalendarOpen(false); }}>清除日期</button><button type="button" className="rounded-2xl border border-slate-500/70 bg-slate-700/35 px-4 py-3 text-base font-black text-slate-100" onClick={()=>setCalendarOpen(false)}>返回</button></div></div></div>, document.body)}</div>;
+      return <div className="date-wrap"><input type="text" inputMode="numeric" placeholder="yyyymmdd" maxLength="10" className={`input-cyber ${className} ${invalid?'date-invalid':''}`} value={raw} onChange={handleDateTyping} onFocus={selectAllText} onClick={selectAllText} onBlur={e=>commit(e.target.value)} aria-label={label} aria-invalid={invalid}/><button type="button" className="date-picker-btn" onClick={openCalendar}>▣</button>{invalid&&<span className="date-error">(無效日期)</span>}{calendarOpen&&ReactDOM.createPortal(<div className="fixed inset-0 z-[9997] flex items-center justify-center p-4 bg-black/72 backdrop-blur-md overscroll-contain touch-none" role="dialog" aria-modal="true"><div className="calendar-modal-card"><div className="calendar-top"><div className="text-[10px] font-black uppercase tracking-[0.34em] text-cyan-200/70">SHIFT CALENDAR</div><div className="mt-2 flex items-end justify-between gap-3"><div><div className="text-sm font-black text-gray-400">{y}年</div><div className="text-3xl font-black text-white">{m+1}月</div></div><div className="flex gap-2"><button type="button" className="time-mode-btn" onClick={()=>setViewDate(addMonths(viewDate,-1))}>‹</button><button type="button" className="time-mode-btn" onClick={()=>setViewDate(addMonths(viewDate,1))}>›</button></div></div></div><div className="calendar-grid">{['日','一','二','三','四','五','六'].map(w=><div key={w} className="calendar-weekday">{w}</div>)}{cells.map((d,i)=>{ if(!d) return <div key={`blank-${i}`}></div>; const iso=`${y}-${pad2(m+1)}-${pad2(d)}`; const meta=getCalendarShiftMeta(getShiftInfo ? getShiftInfo(iso) : null); return <button type="button" key={iso} className={`calendar-day ${selectedIso===iso?'calendar-day-selected':''}`} onClick={()=>chooseDay(d)}><span>{d}</span><span className={`shift-tag ${meta.cls}`}>{meta.label}</span></button>; })}</div><div className="grid grid-cols-2 gap-3 px-4 pb-4"><button type="button" className="rounded-2xl border border-cyan-400/70 bg-cyan-300 px-4 py-3 text-base font-black text-black" onClick={()=>{ onChange(""); setRaw(""); setCalendarOpen(false); }}>清除日期</button><button type="button" className="rounded-2xl border border-slate-500/70 bg-slate-700/35 px-4 py-3 text-base font-black text-slate-100" onClick={()=>setCalendarOpen(false)}>返回</button></div></div></div>, document.body)}</div>;
     };
     const App = () => {
       const [shiftType,setShiftType]=useState("D"); const [location,setLocation]=useState(""); const [transport,setTransport]=useState("TRA"); const [startDate,setStartDate]=useState(""); const [goHour,setGoHour]=useState("08"); const [goMin,setGoMin]=useState("00"); const [manualStartShift,setManualStartShift]=useState(""); const [endDate,setEndDate]=useState(""); const [backHour,setBackHour]=useState("16"); const [backMin,setBackMin]=useState("30"); const [manualEndShift,setManualEndShift]=useState(""); const [backPulse,setBackPulse]=useState(false); const [confirmDialog,setConfirmDialog]=useState(null); const [timePicker,setTimePicker]=useState(null); const startDateRef=useRef(null); const goSectionRef=useRef(null);
@@ -156,5 +223,14 @@
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(<App />);
   </script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js");
+    });
+  }
+</script>
+
 </body>
 </html>
