@@ -74,16 +74,17 @@
       img.src = iconSrc + "?pwa_icon_probe=" + Date.now();
     })();
   </script>
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="路程精算">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
   <style>
     @font-face { font-family: 'RemachineScript'; src: url('./RemachineScript_Personal_Use.ttf') format('truetype'); font-weight: normal; font-style: normal; }
     :root { --start:#00F2FF; --process:#00B4D8; --pivot:#FF9F1C; --arrival:#FFFFFF; --n900:#0A0E14; --n800:#161B22; --n400:#8B949E; --warm-glow:rgba(255,159,28,.22); --cool-glow:rgba(0,242,255,.16); }
@@ -100,7 +101,7 @@
 </head>
 <body class="p-3 md:p-8">
   <div id="root"></div>
-  <script type="text/babel">
+  <script type="text/babel" data-presets="env,react">
     const { useState, useMemo, useEffect, useRef } = React;
     const COMMON_LOCATIONS = ["林訓", "所本部", "總處"];
     const REGION_MAP = [
